@@ -466,6 +466,41 @@ describe('Mainnet', () => {
     });
 
     describe('graphs page', () => {
+      function loadFeeGraph() {
+        const stats = (vsizes: number[]) => [0, 60].map(seconds => ({
+          added: Math.floor(Date.now() / 1000) - seconds,
+          count: 1000,
+          vbytes_per_second: 100,
+          vsizes: vsizes.concat(Array(39 - vsizes.length).fill(0)),
+        }));
+        cy.intercept('GET', '**/api/v1/statistics/1w', { body: stats([120000, 110000, 105000, 100000]) }).as('week');
+        cy.intercept('GET', '**/api/v1/statistics/24h', { body: stats([120000, 110000, 250]) }).as('day');
+        cy.visit('/graphs/mempool#1w');
+        cy.wait('@week');
+        cy.get('#dropdownFees').click();
+      }
+
+      it('restores the fee graph when the selected band disappears', () => {
+        loadFeeGraph();
+        cy.contains('.dropdown-fees li', '3 - 4').click();
+        cy.contains('.dropdown-fees li', '0 - 1').should('have.class', 'inactive');
+        cy.get('label[for="dateSpan-24h"]').click();
+        cy.wait('@day');
+        cy.get('#dropdownFees').click();
+        cy.contains('.dropdown-fees li', '3 - 4').should('not.exist');
+        cy.contains('.dropdown-fees li', '0 - 1').should('not.have.class', 'inactive');
+      });
+
+      it('keeps the selected fee band when only 250 vB remain in it', () => {
+        loadFeeGraph();
+        cy.contains('.dropdown-fees li', '2 - 3').click();
+        cy.get('label[for="dateSpan-24h"]').click();
+        cy.wait('@day');
+        cy.get('#dropdownFees').click();
+        cy.contains('.dropdown-fees li', '2 - 3').should('be.visible').and('not.have.class', 'inactive');
+        cy.contains('.dropdown-fees li', '1 - 2').should('have.class', 'inactive');
+      });
+
       it('check buttons - mobile', () => {
         cy.viewport('iphone-6');
         cy.visit('/graphs');

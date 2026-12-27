@@ -30,7 +30,8 @@ export class StatisticsComponent implements OnInit, OnDestroy {
   isLoading = true;
   feeLevels = feeLevels;
   chartColors = chartColors;
-  filterSize = 100000;
+  // Include even small populated bands in the detailed graph and its fee menu.
+  readonly filterSize = 1;
   filterFeeIndex = 0;
   showCount = false;
   maxFeeIndex: number;
@@ -185,6 +186,14 @@ export class StatisticsComponent implements OnInit, OnDestroy {
       labels: labels,
       series: [mempoolStats.map((stats) => [stats.added * 1000, stats.vbytes_per_second])],
     };
+
+    // Keep the selection only if it is still offered in the new window.
+    const visibleBands = this.inverted
+      ? this.feeLevelDropdownData.slice(0, maxTier + 1)
+      : this.feeLevelDropdownData.slice(-maxTier - 1);
+    if (!visibleBands.some(band => band.fee === this.filterFeeIndex)) {
+      this.filterFeeIndex = 0;
+    }
   }
 
   saveGraphPreference() {

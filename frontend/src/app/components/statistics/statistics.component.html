@@ -83,7 +83,7 @@
           <div class="incoming-transactions-graph">
             <app-mempool-graph #mempoolgraph dir="ltr" [template]="'advanced'" [hideCount]="!showCount" [windowPreferenceOverride]="timespan"
               [limitFilterFee]="filterFeeIndex" [height]="500" [left]="65" [right]="showCount ? 50 : 10"
-              [data]="mempoolStats" [isLoading]="isLoading" [error]="statsError"></app-mempool-graph>
+              [filterSize]="filterSize" [data]="mempoolStats" [isLoading]="isLoading" [error]="statsError"></app-mempool-graph>
           </div>
         </div>
       </div>
